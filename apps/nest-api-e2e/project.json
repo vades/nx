@@ -1,0 +1,16 @@
+{
+  "name": "nest-api-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "implicitDependencies": ["nest-api"],
+  "targets": {
+    "e2e": {
+      "command": "jest --passWithNoTests",
+      "outputs": ["{workspaceRoot}/coverage/{e2eProjectRoot}"],
+      "dependsOn": ["nest-api:build", "nest-api:serve"],
+      "options": {
+        "cwd": "apps/nest-api-e2e"
+      }
+    }
+  }
+}
