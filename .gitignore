@@ -53,3 +53,4 @@ vitest.config.*.timestamp*
 
 _project/
 .history/
+.vitest
