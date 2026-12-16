@@ -1,0 +1,10 @@
+{
+  "name": "web-ui-kit",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/ui-kit/src",
+  "prefix": "lib",
+  "tags": [],
+  "projectType": "library",
+  "// targets": "to see all targets run: nx show project web-ui-kit --web",
+  "targets": {}
+}

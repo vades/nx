@@ -12,7 +12,12 @@
     "module": "esnext",
     "lib": ["es2020", "dom"],
     "skipLibCheck": true,
-    "skipDefaultLibCheck": true
+    "skipDefaultLibCheck": true,
+    "paths": {
+      "@org/web-features": ["./libs/web/features/src/index.ts"],
+      "@org/web-core": ["./libs/web/core/src/index.ts"],
+      "@org/web-ui-kit": ["./libs/web/ui-kit/src/index.ts"]
+    }
   },
   "exclude": ["node_modules", "tmp"]
 }
