@@ -17,7 +17,7 @@ Instead of creating separate Nx library projects for every feature or utility, t
 
 ## 2. Monorepo Folder Structure (`libs/web`)
 
-```text
+````text
 apps/
 └── web/                                          # Thin application host (bootstrap, providers, top-level routes)
     └── src/app/
@@ -70,19 +70,21 @@ libs/
                 ├── components/                   # ShadNG components + reusable presentational components (page-header, empty-state)
                 └── layouts/                      # Slot-based app layouts (app-shell-layout, auth-layout)
 
-```
+
+
+---
 
 ## 3. Where Components & Logic Belong
 
-| Artifact                                | Target Location                          | Rule of Thumb                                                                            |
-| --------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **ShadNG primitives**                   | `libs/web/ui-kit/src/lib/components/`    | Pure UI primitives (`button`, `card`, `dialog`, `table`) with zero domain logic          |
-| **App & auth layouts**                  | `libs/web/ui-kit/src/lib/layouts/`       | Slot-based wrappers (`ng-content` / `router-outlet`); no feature store or HTTP injection |
-| **Reusable presentational UI**          | `libs/web/ui-kit/src/lib/components/`    | Driven by inputs/signals and outputs; reusable across multiple features                  |
-| **Slice-specific components**           | `libs/web/features/<slice>/components/`  | Specific to one domain (e.g., chat message bubble, citation card, upload dropzone)       |
-| **Slice state & API calls**             | `libs/web/features/<slice>/data-access/` | Feature-private SignalStores and HTTP/stream services                                    |
-| **Guards, interceptors, pipes, errors** | `libs/web/core/src/lib/`                 | Cross-cutting Angular mechanics shared across slices                                     |
-| **Cross-feature session/tenant state**  | `libs/web/core/src/lib/state/`           | Only state needed by 2+ slices or by guards/interceptors                                 |
+| Artifact | Target Location | Rule of Thumb |
+| --- | --- | --- |
+| **ShadNG primitives** | `libs/web/ui-kit/src/lib/components/` | Pure UI primitives (`button`, `card`, `dialog`, `table`) with zero domain logic |
+| **App & auth layouts** | `libs/web/ui-kit/src/lib/layouts/` | Slot-based wrappers (`ng-content` / `router-outlet`); no feature store or HTTP injection |
+| **Reusable presentational UI** | `libs/web/ui-kit/src/lib/components/` | Driven by inputs/signals and outputs; reusable across multiple features |
+| **Slice-specific components** | `libs/web/features/<slice>/components/` | Specific to one domain (e.g., chat message bubble, citation card, upload dropzone) |
+| **Slice state & API calls** | `libs/web/features/<slice>/data-access/` | Feature-private SignalStores and HTTP/stream services |
+| **Guards, interceptors, pipes, errors** | `libs/web/core/src/lib/` | Cross-cutting Angular mechanics shared across slices |
+| **Cross-feature session/tenant state** | `libs/web/core/src/lib/state/` | Only state needed by 2+ slices or by guards/interceptors |
 
 ---
 
@@ -161,114 +163,4 @@ Keep dependencies strictly one-directional across your three libraries:
 3. **Promote shared state to `core/state` only on the second consumer:** Keep slice state inside `<slice>/data-access/` by default; move it to `libs/web/core/src/lib/state/` only when two or more slices (or a guard/interceptor) need the same state.
 4. **Keep `ui-kit` free of HTTP and store dependencies:** Pass data into `ui-kit` components via `input()` signals and emit user actions via `output()`, keeping layouts and ShadNG primitives portable and easy to test.
 5. **Inspect dependencies visually anytime:** Run `npx nx graph` to verify the one-way dependency chain (`apps/web` -> `features` -> `core` -> `ui-kit` -> `shared`).
-
-Inside `libs/web/features/src/lib/auth/`, treat each user flow (`login`, `register`, `forgot-password`, `confirm-password`) as its own **sub-slice** with its own page component and local form/UI state, while keeping shared auth HTTP calls and error mapping in `auth/data-access/` (and promoting active user session/tokens to `libs/web/core` so guards and interceptors can read them).
-
-### 1. Folder Structure (`libs/web/features/src/lib/auth`)
-
-```text
-libs/web/features/src/lib/auth/
-├── auth.routes.ts                         # Lazy routes for login, register, forgot-password, confirm-password
-├── login/                                 # SUB-SLICE 1: Login
-│   ├── login-page/
-│   │   ├── login-page.ts
-│   │   ├── login-page.html
-│   │   └── login-page.css
-│   └── login.store.ts                     # Optional local SignalStore (submitting, errorMessage)
-├── register/                              # SUB-SLICE 2: Register
-│   ├── register-page/
-│   │   ├── register-page.ts
-│   │   ├── register-page.html
-│   │   └── register-page.css
-│   └── register.store.ts
-├── forgot-password/                       # SUB-SLICE 3: Forgot Password
-│   ├── forgot-password-page/
-│   │   ├── forgot-password-page.ts
-│   │   ├── forgot-password-page.html
-│   │   └── forgot-password-page.css
-│   └── forgot-password.store.ts
-├── confirm-password/                      # SUB-SLICE 4: Confirm / Reset Password
-│   ├── confirm-password-page/
-│   │   ├── confirm-password-page.ts
-│   │   ├── confirm-password-page.html
-│   │   └── confirm-password-page.css
-│   └── confirm-password.store.ts
-├── components/                            # Auth-only shared UI (e.g., password-strength-meter, social-auth-buttons)
-└── data-access/                           # Auth slice API & error mappers (private to auth)
-    ├── auth-api.service.ts                # HTTP calls: login(), register(), forgotPassword(), confirmPassword()
-    └── auth-error.mapper.ts               # Maps API error codes to user-friendly form messages
-
-```
-
-_(Note: Keep **current user & token state** in `libs/web/core/src/lib/state/session.store.ts`. When `LoginPage` or `RegisterPage` succeeds via `AuthApiService`, it updates `SessionStore` in `core` so `authGuard` and `authInterceptor` immediately see the authenticated session without importing `features/auth`.)_
-
----
-
-### 2. CLI Commands to Generate the Sub-Slices
-
-Run these from your Nx workspace root:
-
-```bash
-# Sub-slice pages
-npx nx g @nx/angular:component libs/web/features/src/lib/auth/login/login-page --style=css
-npx nx g @nx/angular:component libs/web/features/src/lib/auth/register/register-page --style=css
-npx nx g @nx/angular:component libs/web/features/src/lib/auth/forgot-password/forgot-password-page --style=css
-npx nx g @nx/angular:component libs/web/features/src/lib/auth/confirm-password/confirm-password-page --style=css
-
-# Auth slice API service (private to auth/data-access)
-npx nx g @nx/angular:service libs/web/features/src/lib/auth/data-access/auth-api
-
-```
-
----
-
-### 3. Wiring `auth.routes.ts` and `ng-admin`
-
-Define all four sub-slice routes in `libs/web/features/src/lib/auth/auth.routes.ts`:
-
-```ts
-import { Routes } from '@angular/router';
-
-export const authRoutes: Routes = [
-  {
-    path: 'login',
-    loadComponent: () => import('./login/login-page/login-page').then((m) => m.LoginPage),
-  },
-  {
-    path: 'register',
-    loadComponent: () => import('./register/register-page/register-page').then((m) => m.RegisterPage),
-  },
-  {
-    path: 'forgot-password',
-    loadComponent: () => import('./forgot-password/forgot-password-page/forgot-password-page').then((m) => m.ForgotPasswordPage),
-  },
-  {
-    path: 'confirm-password',
-    loadComponent: () => import('./confirm-password/confirm-password-page/confirm-password-page').then((m) => m.ConfirmPasswordPage),
-  },
-  {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full',
-  },
-];
-```
-
-In `ng-admin`'s `app.routes.ts`, wrap `authRoutes` with your `AuthLayout` from `ui-kit` and `guestGuard` from `core` (so already-logged-in users are redirected to `/dashboard`):
-
-```ts
-{
-  path: 'auth',
-  component: AuthLayout,
-  canActivate: [guestGuard],
-  loadChildren: () =>
-    import('@org/web-features').then((m) => m.authRoutes),
-}
-
-```
-
-### Why This Split Works Cleanly
-
-- **Each sub-slice stays small and independent:** Changing `confirm-password` (for example, reading a `?token=` query param) never touches `login` or `register`.
-- **No duplicate HTTP boilerplate:** All four sub-slices share `AuthApiService` and Zod contracts from `libs/shared/contracts` (`LoginSchema`, `RegisterSchema`, `ForgotPasswordSchema`, `ConfirmPasswordSchema`).
-- **Zero circular dependencies:** `SessionStore` lives in `@org/web-core`, so `authGuard`, `guestGuard`, and `authInterceptor` never import anything from `@org/web-features`.
+````
