@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/web/core/src",
   "prefix": "lib",
-  "tags": [],
+  "tags": ["scope:shared"],
   "projectType": "library",
   "// targets": "to see all targets run: nx show project web-core --web",
   "targets": {}
